@@ -126,3 +126,60 @@ Inheritance,    Is-A,           High             (Child depends on Parent),     
 Association,    Uses-A,         None            (Independent),                       Doctor & Patient
 Aggregation,    Has-A (Weak),   Low             (Child survives Parent)               Library & Book
 Composition,    Has-A (Strong), High                (Child dies with Parent),         Order & OrderDetails
+
+
+
+
+Bouns
+2- what is static and dynamic binding 
+Binding refers to the process of connecting a method call (e.g., obj.Method()) to the actual code (memory address) that executes that method.
+
+The difference lies in when this connection happens: at Compile Time (Static) or Runtime (Dynamic).
+1. Static Binding (Early Binding)
+Static binding happens when the compiler knows exactly which method to call before the program even runs.
+
+How it works: The compiler looks at the reference type of the variable (the type on the left side of the =) to determine the method.
+
+Performance: Very fast. The compiler generates a direct instruction (IL call) to jump to a specific memory address.
+
+Used for:
+
+static methods.
+
+private methods (cannot be overridden).
+
+sealed methods.
+
+Method Overloading (Polymorphism at compile-time).
+
+Normal non-virtual instance methods.
+
+2. Dynamic Binding (Late Binding)
+Dynamic binding happens when the compiler cannot determine the correct method at compile time. The decision is deferred until the program is actually running.
+
+How it works: The Common Language Runtime (CLR) looks at the actual object in memory (the type on the right side of the =) to decide which method to call.
+
+Mechanism (The V-Table):
+
+Every object of a class with virtual methods has a hidden pointer to a "Virtual Method Table" (vtable).
+
+At runtime, the program follows this pointer to find the correct overridden method address for that specific object.
+
+This uses the IL instruction callvirt.
+
+Performance: Slightly slower due to the lookup overhead (pointer chasing), but negligible in modern apps.
+
+Used for:
+
+virtual, override, and abstract methods.
+
+Interfaces.
+
+Method Overriding (Polymorphism at runtime).
+
+Deep Dive: The dynamic Keyword (Special Case)
+C# 4.0 introduced a third type: pure late binding using the dynamic keyword.
+
+Unlike standard dynamic binding (which uses inheritance/v-tables), dynamic bypasses compile-time checking entirely.
+
+It uses the DLR (Dynamic Language Runtime) and reflection to resolve members. If the method doesn't exist, it crashes at runtime, not compile time.
