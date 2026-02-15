@@ -1,0 +1,128 @@
+﻿What is the difference between class and struct in C#? 
+The fundamental difference between a class and a struct in C# is how they are stored in memory and how they behave when passed around.
+Classes are Reference Types, while Structs are Value Types.
+1. Memory Allocation (Stack vs. Heap)
+This is the most critical distinction, especially given your interest in memory management.
+
+Class (Heap):
+
+When you create an object of a class (e.g., new Employee()), the actual data is stored on the Heap.
+
+The variable holding it (e.g., emp1) is just a pointer (reference) on the Stack that points to that memory address on the Heap.
+
+GC Impact: Classes add pressure to the Garbage Collector because the GC must track and eventually free that Heap memory.
+
+Struct (Stack):
+
+When you create a struct, the actual data is stored directly where the variable is declared (usually the Stack).
+
+Performance: Allocating and deallocating on the Stack is incredibly fast. It happens automatically when the method returns, so there is zero GC overhead.
+
+Note: If a struct is a field inside a class, it is stored on the Heap as part of that class.
+
+2. Copy Semantics (Assignment Behavior)
+Classes (Copy Reference):
+Assigning a class variable copies the reference, not the object. Both variables now point to the same object in memory.
+Person p1 = new Person() { Name = "Alice" };
+Person p2 = p1; // p2 points to the SAME object as p1
+p2.Name = "Bob";
+Console.WriteLine(p1.Name); // Output: Bob (p1 was affected)
+Structs (Copy Value):
+Assigning a struct creates a completely new, independent copy of the data.
+Point s1 = new Point() { X = 10 };
+Point s2 = s1; // s2 is a COPY of s1
+s2.X = 20;
+Console.WriteLine(s1.X); // Output: 10 (s1 was NOT affected)
+3. Inheritance & Polymorphism
+Classes: Support full inheritance (class Dog : Animal). They can be abstract, sealed, or virtual.
+
+Structs: Do not support inheritance. A struct cannot inherit from another struct or class (though they implicitly inherit from System.ValueType, which inherits from System.Object).
+
+Exception: Structs can implement interfaces (e.g., struct Point : IEquatable<Point>).
+When to Use Which?
+Use a struct only if:
+
+The instance is small (conventionally < 16 bytes).
+
+It is immutable (values shouldn't change after creation).
+
+It logically represents a single value (like a coordinate x,y, a complex number, or a color r,g,b).
+
+You will not box it frequently (casting it to object or an interface).
+
+Use a class for almost everything else:
+
+You need inheritance.
+
+You need to manage identity (e.g., a User object is distinct even if its properties are the same as another User).
+
+The data is large or mutable.
+
+
+-----------------------
+If inheritance is relation between classes clarify other relations between classes  
+While inheritance represents an "Is-A" relationship (e.g., a Dog is an Animal), most other relationships in Object-Oriented Programming (OOP) describe "Has-A" or "Uses-A" relationships.
+
+These relationships differ primarily in ownership (who controls the object's lifecycle) and coupling (how tightly connected they are).
+
+Here are the three main types of relationships alongside inheritance:
+
+1. Association ("Uses-A")
+This is the most general relationship. It means two classes know about each other and communicate, but neither owns the other. They have independent lifecycles.
+
+Concept: A Teacher knows a Student. If the Teacher resigns, the Student still exists.
+
+Code: Usually represented by a class having a field of another class type.
+
+Multiplicity: Can be one-to-one, one-to-many, or many-to-many.
+
+2. Aggregation ("Has-A" - Weak Ownership)
+Aggregation is a specialized form of Association. It represents a "Whole-Part" relationship, but the "Part" can exist independently of the "Whole."
+
+Concept: A Team consists of Players.
+
+If you dissolve the Team, the Players do not cease to exist; they become free agents or join other teams.
+
+Key Characteristic: The child object is usually created outside the parent and passed in (e.g., via constructor injection).
+// Aggregation Example
+public class Team 
+{
+    private List<Player> _players;
+    
+    // Players are created outside and passed in
+    public Team(List<Player> players) 
+    {
+        _players = players; 
+    }
+}
+
+
+3. Composition ("Has-A" - Strong Ownership)
+Composition is a stricter form of Aggregation. It also represents a "Whole-Part" relationship, but the "Part" cannot exist without the "Whole."
+
+Concept: A House has Rooms.
+
+If you demolish the House, the Rooms are destroyed with it. A room cannot exist floating in void without a house.
+
+Key Characteristic: The parent class is responsible for creating and destroying the child objects.
+
+// Composition Example
+public class House 
+{
+    private List<Room> _rooms;
+    
+    public House() 
+    {
+        // Rooms are created INSIDE the House
+        _rooms = new List<Room>();
+        _rooms.Add(new Room("Kitchen"));
+    }
+}
+
+
+
+Relationship,   Concept,        Lifecycle       Dependency,                         Example
+Inheritance,    Is-A,           High             (Child depends on Parent),           Dog : Animal
+Association,    Uses-A,         None            (Independent),                       Doctor & Patient
+Aggregation,    Has-A (Weak),   Low             (Child survives Parent)               Library & Book
+Composition,    Has-A (Strong), High                (Child dies with Parent),         Order & OrderDetails
